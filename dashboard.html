@@ -1,0 +1,464 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f4f7fc">
+<title>Auto DM Studio | Dashboard</title>
+<style>
+:root {
+  --bg:#f4f7fc;
+  --surface:#ffffff;
+  --text:#17243b;
+  --muted:#8290a5;
+  --primary:#536dfe;
+  --line:#e9edf4;
+  --soft:#eef1ff;
+  --green:#19a875;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Inter,system-ui,-apple-system,sans-serif;
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width:245px;background:#fff;border-right:1px solid var(--line);
+  padding:25px 16px;position:fixed;inset:0 auto 0 0;
+  display:flex;flex-direction:column;z-index:5;
+}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 10px 30px}
+.logo{
+  width:39px;height:39px;border-radius:13px;
+  background:linear-gradient(135deg,#536dfe,#8b5cf6);
+  display:grid;place-items:center;color:white;font-size:20px;font-weight:800;
+}
+.brand strong{font-size:17px;letter-spacing:-.5px}
+.brand small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.nav-label{font-size:10px;color:#a0aabc;font-weight:800;letter-spacing:1.3px;padding:12px 12px}
+.nav{display:grid;gap:5px}
+.nav button{
+  border:0;background:transparent;color:#718096;
+  text-align:left;padding:12px;border-radius:10px;
+  display:flex;align-items:center;gap:12px;font-size:13px;
+}
+.nav button:hover,.nav button.active{background:var(--soft);color:var(--primary);font-weight:700}
+.nav-icon{width:19px;text-align:center;font-size:16px}
+.sidebar-bottom{margin-top:auto;border-top:1px solid var(--line);padding:17px 8px 0}
+.profile{display:flex;align-items:center;gap:10px}
+.avatar{width:35px;height:35px;background:#e8eaff;border-radius:50%;display:grid;place-items:center;color:#536dfe;font-weight:800}
+.profile small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.main{margin-left:245px;width:calc(100% - 245px);min-width:0}
+.topbar{
+  height:70px;background:#fff;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;padding:0 30px;
+}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.topbar h2{font-size:16px;margin:0}
+.topbar-right{display:flex;align-items:center;gap:13px}
+.icon-btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px}
+.status{font-size:11px;color:var(--green);background:#eaf8f1;padding:7px 11px;border-radius:20px}
+.content{padding:29px 32px;max-width:1450px;margin:auto}
+.page{display:none}
+.page.active{display:block}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:23px}
+.heading h1{font-size:25px;letter-spacing:-.8px;margin:0 0 7px}
+.heading p{font-size:13px;color:var(--muted);margin:0}
+.btn{
+  background:var(--primary);color:#fff;border:0;border-radius:9px;
+  padding:11px 16px;font-size:12px;font-weight:700;
+}
+.btn:hover{filter:brightness(.95)}
+.btn.secondary{background:#fff;color:#536dfe;border:1px solid #dfe4ff}
+.btn.dark{background:#24334c}
+.grid{display:grid;gap:17px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:19px}
+.stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.stat-icon{width:35px;height:35px;background:var(--soft);color:var(--primary);border-radius:10px;display:grid;place-items:center;font-size:17px}
+.stat-value{font-size:27px;font-weight:800;margin:14px 0 5px;letter-spacing:-1px}
+.stat-note{font-size:11px;color:var(--muted)}
+.columns{grid-template-columns:1.5fr 1fr;margin-top:18px}
+.card h3{font-size:14px;margin:0 0 7px}
+.sub{color:var(--muted);font-size:11px}
+.platform-list{display:grid;gap:13px;margin-top:18px}
+.platform{
+ display:flex;align-items:center;gap:12px;padding:12px;
+ border:1px solid var(--line);border-radius:11px;
+}
+.platform-logo{width:37px;height:37px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:17px}
+.ig{background:#fff0f5;color:#d94687}
+.wa{background:#e8f9ee;color:#16a064}
+.tg{background:#e9f5ff;color:#2994d4}
+.platform-info{flex:1}
+.platform-info strong{font-size:12px;display:block}
+.platform-info small{font-size:10px;color:var(--muted)}
+.tag{font-size:10px;padding:5px 8px;border-radius:20px;background:#f1f3f7;color:#78869a}
+.tag.green{background:#eaf8f1;color:#169a6c}
+.tag.yellow{background:#fff6e5;color:#c18a23}
+.activity{display:grid;gap:17px;margin-top:20px}
+.activity-row{display:flex;gap:11px;align-items:flex-start}
+.dot{width:9px;height:9px;background:#536dfe;border-radius:50%;margin-top:4px}
+.activity-row strong{font-size:11px}
+.activity-row small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.notice{
+  background:#f0f3ff;border:1px solid #dfe5ff;
+  border-radius:12px;padding:14px;margin-top:18px;
+  font-size:11px;line-height:1.7;color:#52638b;
+}
+.toolbar{display:flex;justify-content:space-between;gap:12px;margin:20px 0;flex-wrap:wrap}
+.search{border:1px solid var(--line);background:white;border-radius:9px;padding:11px 13px;min-width:220px;font-size:12px;outline:none}
+.list-card{background:white;border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:600px;text-align:left}
+th{font-size:10px;color:var(--muted);font-weight:700;background:#fafbfe}
+td,th{padding:15px;border-bottom:1px solid var(--line);font-size:11px}
+td{color:#526078}
+td strong{color:var(--text)}
+.empty{padding:35px;text-align:center;color:var(--muted);font-size:12px}
+.form-card{max-width:700px}
+.field{margin:17px 0}
+.field label{display:block;font-size:11px;font-weight:700;margin-bottom:8px}
+.field input,.field textarea,.field select{
+ width:100%;padding:12px;border:1px solid var(--line);
+ border-radius:9px;background:white;outline:none;font-size:12px;color:var(--text)
+}
+.field textarea{min-height:105px;resize:vertical}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--primary)}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:15px 0;border-bottom:1px solid var(--line)}
+.toggle-row strong{font-size:12px}
+.toggle-row small{display:block;font-size:10px;color:var(--muted);margin-top:4px}
+.toggle{width:40px;height:22px;border-radius:20px;background:#dce1e9;border:0;padding:3px;flex-shrink:0}
+.toggle:after{content:"";display:block;width:16px;height:16px;border-radius:50%;background:white;transition:.2s}
+.toggle.on{background:var(--primary)}
+.toggle.on:after{transform:translateX(18px)}
+.feature-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.feature{display:flex;flex-direction:column;gap:10px}
+.feature .stat-icon{width:42px;height:42px}
+.feature p{font-size:11px;color:var(--muted);line-height:1.6;margin:0}
+.feature button{align-self:flex-start;margin-top:5px}
+.mobile-menu{display:none}
+.footer{text-align:center;color:#9aa5b5;font-size:10px;padding:35px 0 10px}
+.modal-bg{position:fixed;inset:0;background:#14203977;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
+.modal-bg.show{display:flex}
+.modal{background:white;border-radius:15px;padding:23px;width:100%;max-width:470px;max-height:90vh;overflow:auto}
+.modal-head{display:flex;justify-content:space-between;align-items:center}
+.modal-head h3{margin:0}
+.modal-close{border:0;background:#f2f4f8;border-radius:8px;padding:7px 10px}
+@media(max-width:1000px){
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .feature-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:700px){
+ .sidebar{width:250px;transform:translateX(-100%);transition:.25s;box-shadow:5px 0 25px #0001}
+ .sidebar.open{transform:translateX(0)}
+ .main{margin-left:0;width:100%}
+ .topbar{height:62px;padding:0 15px}
+ .mobile-menu{display:block}
+ .content{padding:22px 15px}
+ .heading{align-items:flex-start;flex-direction:column}
+ .heading h1{font-size:23px}
+ .columns{grid-template-columns:1fr}
+ .stats{gap:10px}
+ .card{padding:14px}
+ .stat-value{font-size:23px}
+ .topbar-right .status{display:none}
+ .feature-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="logo">A</div>
+    <div><strong>Auto DM Studio</strong><small>Messaging workspace</small></div>
+  </div>
+
+  <div class="nav-label">WORKSPACE</div>
+  <nav class="nav">
+    <button class="active" data-page="overview"><span class="nav-icon">◫</span>Overview</button>
+    <button data-page="platforms"><span class="nav-icon">◎</span>Platforms</button>
+    <button data-page="autoreplies"><span class="nav-icon">↩</span>Auto Replies</button>
+    <button data-page="campaigns"><span class="nav-icon">➤</span>Campaigns</button>
+    <button data-page="contacts"><span class="nav-icon">♙</span>Contacts</button>
+    <button data-page="templates"><span class="nav-icon">▤</span>Templates</button>
+  </nav>
+  <div class="nav-label">INSIGHTS & PREFERENCES</div>
+  <nav class="nav">
+    <button data-page="analytics"><span class="nav-icon">▥</span>Analytics</button>
+    <button data-page="settings"><span class="nav-icon">⚙</span>Settings</button>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="profile">
+      <div class="avatar">A</div>
+      <div><strong style="font-size:12px">My Workspace</strong><small>Demo account</small></div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="icon-btn mobile-menu" id="menuBtn">☰</button>
+    <h2 id="topTitle">Overview</h2>
+  </div>
+  <div class="topbar-right">
+    <span class="status">● Demo mode</span>
+    <button class="icon-btn" onclick="showPage('settings')">⚙</button>
+  </div>
+</header>
+
+<div class="content">
+
+<section class="page active" id="overview">
+  <div class="heading">
+    <div><h1>Welcome to your workspace 👋</h1><p>Manage your messaging tools from one place.</p></div>
+    <button class="btn" onclick="showPage('campaigns')">+ New Campaign</button>
+  </div>
+  <div class="grid stats">
+    <div class="card"><div class="stat-top">Total Contacts <span class="stat-icon">♙</span></div><div class="stat-value" id="totalContacts">0</div><div class="stat-note">Your saved contacts</div></div>
+    <div class="card"><div class="stat-top">Campaigns <span class="stat-icon">➤</span></div><div class="stat-value" id="totalCampaigns">0</div><div class="stat-note">Created in this workspace</div></div>
+    <div class="card"><div class="stat-top">Auto Reply Rules <span class="stat-icon">↩</span></div><div class="stat-value" id="totalRules">0</div><div class="stat-note">Saved automation rules</div></div>
+    <div class="card"><div class="stat-top">Connected Platforms <span class="stat-icon">◎</span></div><div class="stat-value">0 / 3</div><div class="stat-note">Official API connections pending</div></div>
+  </div>
+  <div class="grid columns">
+    <div class="card">
+      <h3>Platform connections</h3><div class="sub">Connect your messaging platforms.</div>
+      <div class="platform-list">
+        <div class="platform"><div class="platform-logo ig">◎</div><div class="platform-info"><strong>Instagram</strong><small>Professional account API</small></div><span class="tag yellow">Not connected</span></div>
+        <div class="platform"><div class="platform-logo wa">◉</div><div class="platform-info"><strong>WhatsApp</strong><small>WhatsApp Business Platform</small></div><span class="tag yellow">Not connected</span></div>
+        <div class="platform"><div class="platform-logo tg">➤</div><div class="platform-info"><strong>Telegram</strong><small>Telegram Bot API</small></div><span class="tag yellow">Not connected</span></div>
+      </div>
+      <div style="margin-top:17px"><button class="btn secondary" onclick="showPage('platforms')">Manage platforms →</button></div>
+    </div>
+    <div class="card">
+      <h3>Recent activity</h3><div class="sub">Your latest workspace actions.</div>
+      <div class="activity" id="activity">
+        <div class="empty">No activity yet. Start by creating a campaign or rule.</div>
+      </div>
+    </div>
+  </div>
+  <div class="notice">ⓘ This is the initial interface prototype. No messages are sent and no accounts are connected yet. Real automation will be enabled after secure backend and official API integration.</div>
+</section>
+
+<section class="page" id="platforms">
+  <div class="heading"><div><h1>Platforms</h1><p>Manage your messaging channel integrations.</p></div></div>
+  <div class="grid feature-grid">
+    <div class="card feature"><div class="stat-icon">◎</div><h3>Instagram</h3><p>Connect an eligible Instagram professional account through Meta's official messaging API.</p><span class="tag yellow">Setup required</span><button class="btn secondary" onclick="alert('Instagram API integration will be configured in a later step.')">Configure</button></div>
+    <div class="card feature"><div class="stat-icon">◉</div><h3>WhatsApp</h3><p>Use the official WhatsApp Business Platform for approved messaging workflows.</p><span class="tag yellow">Setup required</span><button class="btn secondary" onclick="alert('WhatsApp Business API integration will be configured in a later step.')">Configure</button></div>
+    <div class="card feature"><div class="stat-icon">➤</div><h3>Telegram</h3><p>Connect a Telegram bot using the official Bot API.</p><span class="tag yellow">Setup required</span><button class="btn secondary" onclick="alert('Telegram Bot API integration will be configured in a later step.')">Configure</button></div>
+  </div>
+  <div class="notice">Never enter API tokens or passwords into this demo page. Credentials will be stored securely on the backend, not in browser code.</div>
+</section>
+
+<section class="page" id="autoreplies">
+  <div class="heading"><div><h1>Auto Replies</h1><p>Create rules for responding to incoming messages.</p></div><button class="btn" onclick="openRuleModal()">+ Create Rule</button></div>
+  <div class="card">
+    <h3>How automation works</h3><p class="sub">Choose a platform, set a keyword trigger and prepare a reply. These rules are saved as demo configurations until API integration is complete.</p>
+  </div>
+  <div class="toolbar"><input class="search" id="ruleSearch" placeholder="Search reply rules..." oninput="renderRules()"></div>
+  <div class="list-card"><div class="table-wrap"><table><thead><tr><th>RULE NAME</th><th>PLATFORM</th><th>TRIGGER</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="ruleRows"></tbody></table></div><div class="empty" id="ruleEmpty">No rules created yet.</div></div>
+</section>
+
+<section class="page" id="campaigns">
+  <div class="heading"><div><h1>Campaigns</h1><p>Prepare messaging campaigns for opted-in contacts.</p></div><button class="btn" onclick="openCampaignModal()">+ New Campaign</button></div>
+  <div class="grid stats">
+    <div class="card"><div class="stat-top">Total campaigns</div><div class="stat-value" id="campaignCount">0</div></div>
+    <div class="card"><div class="stat-top">Draft campaigns</div><div class="stat-value" id="draftCount">0</div></div>
+  </div>
+  <div class="toolbar"><input class="search" id="campaignSearch" placeholder="Search campaigns..." oninput="renderCampaigns()"></div>
+  <div class="list-card"><div class="table-wrap"><table><thead><tr><th>CAMPAIGN</th><th>PLATFORM</th><th>MESSAGE</th><th>STATUS</th><th>DATE</th></tr></thead><tbody id="campaignRows"></tbody></table></div><div class="empty" id="campaignEmpty">No campaigns yet. Create your first draft.</div></div>
+</section>
+
+<section class="page" id="contacts">
+  <div class="heading"><div><h1>Contacts</h1><p>Organize contacts who have opted in to receive messages.</p></div><button class="btn" onclick="openContactModal()">+ Add Contact</button></div>
+  <div class="toolbar"><input class="search" id="contactSearch" placeholder="Search contacts..." oninput="renderContacts()"></div>
+  <div class="list-card"><div class="table-wrap"><table><thead><tr><th>NAME</th><th>CONTACT</th><th>PLATFORM</th><th>CONSENT</th><th>ACTION</th></tr></thead><tbody id="contactRows"></tbody></table></div><div class="empty" id="contactEmpty">No contacts added yet.</div></div>
+  <div class="notice">Only add people who have explicitly agreed to receive your messages. Respect opt-outs and platform messaging policies.</div>
+</section>
+
+<section class="page" id="templates">
+  <div class="heading"><div><h1>Message Templates</h1><p>Save reusable message drafts for your campaigns.</p></div><button class="btn" onclick="openTemplateModal()">+ New Template</button></div>
+  <div class="grid feature-grid" id="templateGrid"></div>
+  <div class="empty" id="templateEmpty">No templates saved yet.</div>
+</section>
+
+<section class="page" id="analytics">
+  <div class="heading"><div><h1>Analytics</h1><p>Monitor messaging performance after integrations are enabled.</p></div></div>
+  <div class="grid stats">
+    <div class="card"><div class="stat-top">Messages sent</div><div class="stat-value">—</div><div class="stat-note">Awaiting API connection</div></div>
+    <div class="card"><div class="stat-top">Replies received</div><div class="stat-value">—</div><div class="stat-note">Awaiting API connection</div></div>
+    <div class="card"><div class="stat-top">Delivery rate</div><div class="stat-value">—</div><div class="stat-note">Awaiting API connection</div></div>
+    <div class="card"><div class="stat-top">Engagement</div><div class="stat-value">—</div><div class="stat-note">Awaiting API connection</div></div>
+  </div>
+  <div class="card" style="margin-top:18px"><h3>Performance reports</h3><p class="sub">Once connected, this section will show campaign delivery, replies, and engagement using actual platform data.</p></div>
+</section>
+
+<section class="page" id="settings">
+  <div class="heading"><div><h1>Settings</h1><p>Manage your workspace preferences.</p></div></div>
+  <div class="card form-card">
+    <h3>Workspace preferences</h3>
+    <div class="field"><label>Workspace name</label><input id="workspaceName" value="My Workspace"></div>
+    <div class="field"><label>Timezone</label><select id="timezone"><option>Asia/Kolkata</option><option>UTC</option><option>Asia/Dubai</option><option>Europe/London</option></select></div>
+    <div class="toggle-row"><div><strong>Demo mode</strong><small>Keep all messaging actions simulated until integrations are ready.</small></div><button class="toggle on" aria-label="Demo mode"></button></div>
+    <div class="toggle-row"><div><strong>Respect opt-outs</strong><small>Do not message contacts who have unsubscribed.</small></div><button class="toggle on" aria-label="Respect opt-outs"></button></div>
+    <div style="margin-top:20px"><button class="btn" onclick="saveSettings()">Save Preferences</button></div>
+  </div>
+  <div class="notice">Security note: Account login, permissions, encrypted tokens, data deletion and backend settings will be added in later development stages.</div>
+</section>
+
+<div class="footer">Auto DM Studio · Your messaging workspace · Prototype v1.0</div>
+</div>
+</main>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <div class="modal-head"><h3 id="modalTitle">Create</h3><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+const store={
+ rules:[],campaigns:[],contacts:[],templates:[],activity:[]
+};
+let activeModalType="";
+const $=id=>document.getElementById(id);
+
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ $(id).classList.add("active");
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ $("topTitle").textContent=id.charAt(0).toUpperCase()+id.slice(1);
+ $("sidebar").classList.remove("open");
+}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+$("menuBtn").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
+
+function openModal(title,html,type){
+ activeModalType=type;
+ $("modalTitle").textContent=title;
+ $("modalContent").innerHTML=html;
+ $("modalBg").classList.add("show");
+}
+function closeModal(){$("modalBg").classList.remove("show")}
+$("modalBg").addEventListener("click",e=>{if(e.target===$("modalBg"))closeModal()});
+
+function addActivity(message){
+ store.activity.unshift({message,time:new Date().toLocaleString()});
+ renderActivity();
+}
+function renderActivity(){
+ $("activity").innerHTML=store.activity.length?store.activity.slice(0,5).map(a=>`<div class="activity-row"><span class="dot"></span><div><strong>${escapeHTML(a.message)}</strong><small>${a.time}</small></div></div>`).join(""):'<div class="empty">No activity yet.</div>';
+}
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function updateStats(){
+ $("totalContacts").textContent=store.contacts.length;
+ $("totalCampaigns").textContent=store.campaigns.length;
+ $("totalRules").textContent=store.rules.length;
+ $("campaignCount").textContent=store.campaigns.length;
+ $("draftCount").textContent=store.campaigns.filter(c=>c.status==="Draft").length;
+}
+
+function openRuleModal(){
+ openModal("Create auto-reply rule",`
+ <form id="ruleForm">
+ <div class="field"><label>Rule name</label><input name="name" required placeholder="e.g. Welcome message"></div>
+ <div class="field"><label>Platform</label><select name="platform"><option>Instagram</option><option>WhatsApp</option><option>Telegram</option></select></div>
+ <div class="field"><label>Keyword or trigger</label><input name="trigger" required placeholder="e.g. hello"></div>
+ <div class="field"><label>Automatic reply</label><textarea name="reply" required placeholder="Write your reply..."></textarea></div>
+ <button class="btn" type="submit">Save rule</button></form>`,"rule");
+ $("ruleForm").onsubmit=e=>{
+  e.preventDefault();const f=new FormData(e.target);
+  store.rules.push({name:f.get("name"),platform:f.get("platform"),trigger:f.get("trigger"),reply:f.get("reply"),enabled:true});
+  addActivity("Created auto-reply rule: "+f.get("name"));closeModal();renderRules();updateStats();
+ };
+}
+function renderRules(){
+ const q=($("ruleSearch").value||"").toLowerCase();
+ const rows=store.rules.filter(r=>(r.name+" "+r.platform+" "+r.trigger).toLowerCase().includes(q));
+ $("ruleRows").innerHTML=rows.map((r,i)=>`<tr><td><strong>${escapeHTML(r.name)}</strong></td><td>${escapeHTML(r.platform)}</td><td>${escapeHTML(r.trigger)}</td><td><span class="tag yellow">Demo only</span></td><td><button class="btn secondary" onclick="deleteItem('rules',${store.rules.indexOf(r)})">Delete</button></td></tr>`).join("");
+ $("ruleEmpty").style.display=rows.length?"none":"block";
+}
+function openCampaignModal(){
+ openModal("Create campaign",`
+ <form id="campaignForm">
+ <div class="field"><label>Campaign name</label><input name="name" required placeholder="Campaign name"></div>
+ <div class="field"><label>Platform</label><select name="platform"><option>Instagram</option><option>WhatsApp</option><option>Telegram</option></select></div>
+ <div class="field"><label>Message</label><textarea name="message" required placeholder="Write your campaign message..."></textarea></div>
+ <div class="field"><label>Schedule</label><select name="schedule"><option>Save as draft</option><option>Plan for later</option></select></div>
+ <button class="btn" type="submit">Save campaign</button></form>`,"campaign");
+ $("campaignForm").onsubmit=e=>{
+ e.preventDefault();const f=new FormData(e.target);
+ store.campaigns.push({name:f.get("name"),platform:f.get("platform"),message:f.get("message"),status:f.get("schedule")==="Save as draft"?"Draft":"Planned",date:new Date().toLocaleDateString()});
+ addActivity("Created campaign: "+f.get("name"));closeModal();renderCampaigns();updateStats();
+ };
+}
+function renderCampaigns(){
+ const q=($("campaignSearch").value||"").toLowerCase();
+ const rows=store.campaigns.filter(c=>(c.name+" "+c.platform).toLowerCase().includes(q));
+ $("campaignRows").innerHTML=rows.map(c=>`<tr><td><strong>${escapeHTML(c.name)}</strong></td><td>${escapeHTML(c.platform)}</td><td>${escapeHTML(c.message.slice(0,45))}${c.message.length>45?"...":""}</td><td><span class="tag yellow">${c.status}</span></td><td>${c.date}</td></tr>`).join("");
+ $("campaignEmpty").style.display=rows.length?"none":"block";
+}
+function openContactModal(){
+ openModal("Add opted-in contact",`
+ <form id="contactForm">
+ <div class="field"><label>Contact name</label><input name="name" required></div>
+ <div class="field"><label>Contact identifier</label><input name="contact" required placeholder="Username or phone number"></div>
+ <div class="field"><label>Platform</label><select name="platform"><option>Instagram</option><option>WhatsApp</option><option>Telegram</option></select></div>
+ <div class="field"><label><input type="checkbox" name="consent" required style="width:auto"> This person has explicitly opted in to receive messages.</label></div>
+ <button class="btn" type="submit">Save contact</button></form>`,"contact");
+ $("contactForm").onsubmit=e=>{
+ e.preventDefault();const f=new FormData(e.target);
+ store.contacts.push({name:f.get("name"),contact:f.get("contact"),platform:f.get("platform"),consent:"Opted in"});
+ addActivity("Added contact: "+f.get("name"));closeModal();renderContacts();updateStats();
+ };
+}
+function renderContacts(){
+ const q=($("contactSearch").value||"").toLowerCase();
+ const rows=store.contacts.filter(c=>(c.name+" "+c.contact+" "+c.platform).toLowerCase().includes(q));
+ $("contactRows").innerHTML=rows.map(c=>`<tr><td><strong>${escapeHTML(c.name)}</strong></td><td>${escapeHTML(c.contact)}</td><td>${escapeHTML(c.platform)}</td><td><span class="tag green">Opted in</span></td><td><button class="btn secondary" onclick="deleteItem('contacts',${store.contacts.indexOf(c)})">Delete</button></td></tr>`).join("");
+ $("contactEmpty").style.display=rows.length?"none":"block";
+}
+function openTemplateModal(){
+ openModal("Create template",`
+ <form id="templateForm">
+ <div class="field"><label>Template name</label><input name="name" required placeholder="Welcome template"></div>
+ <div class="field"><label>Message</label><textarea name="message" required placeholder="Hello! How can I help you?"></textarea></div>
+ <button class="btn" type="submit">Save template</button></form>`,"template");
+ $("templateForm").onsubmit=e=>{
+ e.preventDefault();const f=new FormData(e.target);
+ store.templates.push({name:f.get("name"),message:f.get("message")});
+ addActivity("Saved template: "+f.get("name"));closeModal();renderTemplates();
+ };
+}
+function renderTemplates(){
+ $("templateGrid").innerHTML=store.templates.map((t,i)=>`<div class="card feature"><div class="stat-icon">▤</div><h3>${escapeHTML(t.name)}</h3><p>${escapeHTML(t.message)}</p><button class="btn secondary" onclick="deleteItem('templates',${i})">Delete</button></div>`).join("");
+ $("templateEmpty").style.display=store.templates.length?"none":"block";
+}
+function deleteItem(type,index){
+ if(!confirm("Delete this item?"))return;
+ store[type].splice(index,1);
+ if(type==="rules")renderRules();
+ if(type==="campaigns")renderCampaigns();
+ if(type==="contacts")renderContacts();
+ if(type==="templates")renderTemplates();
+ updateStats();addActivity("Deleted an item from "+type);
+}
+function saveSettings(){
+ localStorage.setItem("adm_workspace",$("workspaceName").value);
+ alert("Workspace preference saved on this browser.");
+}
+document.querySelectorAll(".toggle").forEach(t=>t.addEventListener("click",()=>t.classList.toggle("on")));
+if(localStorage.getItem("adm_workspace"))$("workspaceName").value=localStorage.getItem("adm_workspace");
+updateStats();renderActivity();renderRules();renderCampaigns();renderContacts();renderTemplates();
+</script>
+</body>
+</html>
